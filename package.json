@@ -1,0 +1,13 @@
+{
+  "name": "registretpe",
+  "version": "0.1.0",
+  "description": "RegistreTPE — import de carnets vCard (F-01)",
+  "type": "module",
+  "bin": { "registretpe": "src/cli.js" },
+  "main": "src/importer.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED"
+}

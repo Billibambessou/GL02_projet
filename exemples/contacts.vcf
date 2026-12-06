@@ -1,0 +1,25 @@
+BEGIN:VCARD
+VERSION:4.0
+FN:Jean Dupont
+N:Dupont;Jean;;M.;
+ORG:Boulangerie Dupont
+TITLE:Gérant
+EMAIL;TYPE=work:Jean.Dupont@Exemple.FR
+EMAIL;TYPE=home:jean@perso.fr
+TEL;TYPE=cell;PREF=1:+33 6 12 34 56 78
+TEL;TYPE=work:01 23 45 67 89
+NOTE:Client fidèle, préfère 
+ être appelé le matin
+CATEGORIES:client,artisan
+REV:20261101T120000Z
+item1.ADR;TYPE=work:;;12 rue de la Paix;Paris;;75002;France
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+N:Martin;Sophie;;;
+TEL;TYPE=CELL:06.98.76.54.32
+END:VCARD
+BEGIN:VCARD
+VERSION:4.0
+FN:Sans Contact
+END:VCARD
