@@ -8,6 +8,7 @@ import promptSync from 'prompt-sync';
 import { associerDomaines, formaterRecapitulatif } from './associerDomaines.js';
 import { creerQuestionneurConsole, estInteractif } from './questionnaire.js';
 import { resoudreDomaines } from './domaines.js';
+import { executer, commandeSuivi } from './commandes.js';
 
 const prompt = promptSync({ sigint: true });
 
@@ -34,6 +35,7 @@ cli
         });
         console.log(formaterRecapitulatif(recap, ignores));
 
+        // 'retenus' partira vers F-06 (doublons) puis l'écriture dans la base
         process.exitCode = code;
     })
 
@@ -44,7 +46,7 @@ cli
 		if (options.aide === true){
             console.log('blablabla');
         } else {
-            
+
         }
 
 
@@ -57,37 +59,27 @@ cli
 		if (options.aide === true){
             console.log('blablabla');
         } else {
-            
+
         }
 
 
     })
 
     .command('doublons', 'Comme son nom l indique')
-	.argument('[file]', 'Le fichier à consulter')
-	.option('--aide', 'donne plus d info sur la commande', { validator : cli.BOOLEAN, default: false })
+    .argument('[file]', 'Le fichier à consulter')
+    .option('--aide', 'donne plus d info sur la commande', { validator : cli.BOOLEAN, default: false })
     .action(({args, options, logger}) => {
-		if (options.aide === true){
+        if (options.aide === true){
             console.log('blablabla');
         } else {
-            
+
         }
-
-
     })
 
-    .command('suivi', 'Comme son nom l indique')
-	.argument('[file]', 'Le fichier à consulter')
-	.option('--aide', 'donne plus d info sur la commande', { validator : cli.BOOLEAN, default: false })
-    .action(({args, options, logger}) => {
-		if (options.aide === true){
-            console.log('blablabla');
-        } else {
-            
-        }
-
-
-    })
+    .command('suivi', 'Afficher la fiche et l\'historique d\'un prospect')
+    .argument('<courriel>', 'Courriel du prospect')
+    .option('--base <dossier>', 'Répertoire BaseProspect', { default: './BaseProspect' })
+    .action(({ args, options }) => executer(() => commandeSuivi({ base: options.base, courriel: args.courriel })))
 
     .command('chronologie', 'Comme son nom l indique')
 	.argument('[file]', 'Le fichier à consulter')
@@ -96,7 +88,7 @@ cli
 		if (options.aide === true){
             console.log('blablabla');
         } else {
-            
+
         }
 
 
@@ -109,7 +101,7 @@ cli
 		if (options.aide === true){
             console.log('blablabla');
         } else {
-            
+
         }
 
 
@@ -122,7 +114,7 @@ cli
 		if (options.aide === true){
             console.log('blablabla');
         } else {
-            
+
         }
 
 
