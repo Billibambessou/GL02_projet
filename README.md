@@ -67,5 +67,9 @@ Un contact issu d'un vCard a `domaine: ""`, car le vCard ne fournit pas cette in
 |`src/bpParser.js`|lecture des fichiers BaseProspect|
 |`exemples/`|fichiers d'exemple pour essayer|
 
+## Justification d'écarts au cahier des charges
+
+Pour l'aperçu des changements, nous avons jugé qu'il était plus pertinent que les personnes qui implémentent les fonctionnalités correspondantes en ajoute un (adapté à la fonctionnalité, donc suppression des doublons pour la fonctionnalité gestion des doublons par exemple) avant d'effectuer des changements.
+
 
 

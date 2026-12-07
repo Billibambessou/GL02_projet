@@ -3,11 +3,20 @@
   "version": "0.1.0",
   "description": "RegistreTPE — import de carnets vCard (F-01)",
   "type": "module",
-  "bin": { "registretpe": "src/cli.js" },
+  "bin": {
+    "registretpe": "src/cli.js"
+  },
   "main": "src/importer.js",
   "scripts": {
     "test": "node --test test/*.test.js"
   },
-  "engines": { "node": ">=18" },
-  "license": "UNLICENSED"
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@caporal/core": "^2.0.7",
+    "child-process": "^1.0.2",
+    "prompt-sync": "^4.2.0"
+  }
 }
