@@ -11,8 +11,6 @@ export class StockageTemporaire {
     this.#contacts.push(Object.freeze(structuredClone(contact)));
   }
 
-  get contacts() {return Object.values(this.#contacts)}
-
   lister() { return [...this.#contacts]; }
 
   get taille() { return this.#contacts.length; }

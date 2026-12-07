@@ -7,15 +7,18 @@ Pour créer la CLI, seuls `src/importer.js` et `src/stockage.js` sont utiles : i
 
 ## Utilisation
 
+### Code pour tester les fonctions importer et exporter
 ```js
-import { importer, formaterBilan } from './src/importer.js';
-import { StockageTemporaire } from './src/stockage.js';
+import { importer, formaterBilan } from './importer.js';
+import { exporter } from './exporter.js';
+import { StockageTemporaire } from './stockage.js';
 
-const stockage = new StockageTemporaire();   // optionnel, voir plus bas
-const { rapports, code } = await importer(chemins, { stockage });
 
-console.log(formaterBilan(rapports));        // bilan prêt à afficher
+const { stockage, rapports, code } = await importer(process.argv.slice(2));
+console.log(formaterBilan(rapports, code));
 process.exitCode = code;
+console.log("about to export")
+await exporter(stockage.contacts[0]);
 ```
 
 ### `importer(chemins, options)`
@@ -29,6 +32,13 @@ process.exitCode = code;
   * `code` : `0`, ou `2` si aucun fichier n'est lisible. À utiliser comme code de sortie du programme.
 * Un fichier en erreur **ne lance pas d'exception** : il est signalé dans `rapports` et les autres fichiers sont quand même traités.
 * `formaterBilan(rapports)` renvoie le bilan en texte.
+
+### `exporter(contact)`
+
+* `exporter` est **asynchrone** : il faut écrire `await`.
+* `contact` : un contact valide, déjà importé et mis sous le format de stockage (idéalement à récuperer depuis stockage)
+* Elle ne renvoie rien
+* Elle produit un fichier `export_aaaammjj.vcf` qui contient la carte de contact sous le format vCard
 
 ### Le stockage
 
@@ -65,6 +75,9 @@ Un contact issu d'un vCard a `domaine: ""`, car le vCard ne fournit pas cette in
 |`src/stockage.js`|stockage temporaire en mémoire|
 |`src/vcardParser.js`|lecture des fichiers vCard|
 |`src/bpParser.js`|lecture des fichiers BaseProspect|
+|`src/exporter.js`|exporte le contact passé en argument vers un fichier .vcf|
+|`src/doublons.js`|gère le traitement des doublons à l'importation et dans le stockage|
+|`src/menu.js`|commande line interface (cli)|
 |`exemples/`|fichiers d'exemple pour essayer|
 
 ## Justification d'écarts au cahier des charges
