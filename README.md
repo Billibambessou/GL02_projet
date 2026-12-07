@@ -51,7 +51,7 @@ Rien n'est écrit sur le disque : le stockage disparaît à la fin du programme.
 ### Forme d'un contact
 
 ```
-{ domaine, nom, prenom, entreprise, fonction, email, telephone1, telephone2, remarque, source }
+{ domaine, nom, prenom, entreprise, fonction, email, telephone1, telephone2, remarque, categories, source }
 ```
 
 Tous les champs sont des chaînes (`""` si absent). `source` indique d'où vient le contact : `{ format, fichier, ligne, … }`. Les contacts sont en lecture seule.

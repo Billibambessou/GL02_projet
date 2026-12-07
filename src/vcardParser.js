@@ -242,6 +242,10 @@ function versContact(proprietes, carte, dateImport) {
     .map((r) => (RE_DATEE.test(r) ? r : `${datee} - ${r}`))
     .join('; ');
 
+  const categories = par('CATEGORIES')
+      .flatMap((p) => decouper(p.valeur, ','))
+      .map((c) => c.replace(/\\(.)/g, '$1').trim())
+      .filter(Boolean);
   return {
     avertissements,
     contact: {
@@ -252,7 +256,7 @@ function versContact(proprietes, carte, dateImport) {
       email: courriels[0]?.v ?? '',
       telephone1: tels[0]?.v ?? '',
       telephone2: tels[1]?.v ?? '',
-      remarque,
+      remarque, categories,
       source: { carte: carte.numero, ligne: carte.debut, version: carte.lignes[1].texte.slice(8), miseAJour: rev ?? null },
     },
   };
