@@ -8,7 +8,7 @@ import promptSync from 'prompt-sync';
 import { associerDomaines, formaterRecapitulatif } from './associerDomaines.js';
 import { creerQuestionneurConsole, estInteractif } from './questionnaire.js';
 import { resoudreDomaines } from './domaines.js';
-import { executer, commandeSuivi } from './commandes.js';
+import { executer, commandeSuivi, commandeChronologie} from './commandes.js';
 
 const prompt = promptSync({ sigint: true });
 
@@ -81,18 +81,13 @@ cli
     .option('--base <dossier>', 'Répertoire BaseProspect', { default: './BaseProspect' })
     .action(({ args, options }) => executer(() => commandeSuivi({ base: options.base, courriel: args.courriel })))
 
-    .command('chronologie', 'Comme son nom l indique')
-	.argument('[file]', 'Le fichier à consulter')
-	.option('--aide', 'donne plus d info sur la commande', { validator : cli.BOOLEAN, default: false })
-    .action(({args, options, logger}) => {
-		if (options.aide === true){
-            console.log('blablabla');
-        } else {
-
-        }
-
-
-    })
+    .command('chronologie', 'Afficher la chronologie des contacts')
+    .option('--base <dossier>', 'Répertoire BaseProspect', { default: './BaseProspect' })
+    .option('--prospect <courriel>', 'Courriel d\'un prospect (répétable)')
+    .option('--domaine <nom>', 'Domaine (répétable)')
+    .option('--du <date>', 'Date de début (jj/mm/aa)')
+    .option('--au <date>', 'Date de fin (jj/mm/aa)')
+    .action(({ options }) => executer(() => commandeChronologie(options)))
 
     .command('vue-secteurs', 'Comme son nom l indique')
 	.argument('[file]', 'Le fichier à consulter')
