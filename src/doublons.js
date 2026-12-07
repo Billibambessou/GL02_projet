@@ -1,9 +1,11 @@
+// Récuperation de la fonction de normalisation des courriels à analyser
 import { normaliserCourriel } from './vcardParser.js';
 
+// Définition des normes attendues
 const RE_COURRIEL_VALIDE = /^[A-Za-z0-9._+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/;
 const CHAMPS_FICHE = ['nom', 'prenom', 'entreprise', 'fonction', 'email', 'telephone1', 'telephone2', 'remarque'];
 
-/** Normalise un texte (casse, accents, espaces) pour comparer les clés. */
+// Normalise un texte (casse, accents, espaces) pour comparer les clés (critères à analyser)
 export function normaliserTexte(valeur = '') {
   return String(valeur)
     .normalize('NFD')
@@ -13,7 +15,7 @@ export function normaliserTexte(valeur = '') {
     .trim();
 }
 
-/** Calcule la clé d'équivalence d'une fiche : courriel normalisé ou (nom, prénom, entreprise). */
+// Calculer la clé d'équivalence d'une fiche : courriel normalisé ou (nom, prénom, entreprise)
 export function calculerCleDoublon(fiche) {
   const email = normaliserCourriel(fiche.email ?? '').replace(/\s+/g, '');
   if (email) {
@@ -31,7 +33,7 @@ export function calculerCleDoublon(fiche) {
   };
 }
 
-/** Extrait la date la plus récente (jj/mm/aa -> timestamp) trouvée dans les remarques. */
+//Assurer la "fraîcheur" de la fiche : Extraire la date la plus récente (jj/mm/aa -> timestamp) trouvée dans les remarques
 function dateDerniereMaj(fiche) {
   let max = -Infinity;
   for (const part of String(fiche.remarque ?? '').split(';')) {
@@ -42,6 +44,7 @@ function dateDerniereMaj(fiche) {
     const aa = 2000 + Number(m[3]);
     const ts = Date.UTC(aa, mm - 1, jj);
     const d = new Date(ts);
+    // Vérifier la cohérence avec la date réelle (getUTC...)
     if (d.getUTCFullYear() === aa && d.getUTCMonth() === mm - 1 && d.getUTCDate() === jj && ts > max) {
       max = ts;
     }
@@ -49,12 +52,12 @@ function dateDerniereMaj(fiche) {
   return max;
 }
 
-/** Compte le nombre de champs renseignés (sert à départager à date égale). */
+//Compte le nombre de champs renseignés (sert à départager à date égale)
 function scoreCompletude(fiche) {
   return CHAMPS_FICHE.reduce((total, champ) => total + (String(fiche[champ] ?? '').trim() ? 1 : 0), 0);
 }
 
-/** Trie les fiches d'un groupe : plus à jour d'abord, puis plus complète, puis ordre d'arrivée. */
+// Trie les fiches d'un groupe : la plus à jour d'abord, puis la plus complète, puis par ordre d'arrivée
 export function trierFichesDoublon(fiches) {
   return fiches
     .map((fiche, ordre) => ({
@@ -71,30 +74,37 @@ export function trierFichesDoublon(fiches) {
     .map((item) => item.fiche);
 }
 
-/**
- * Détecte les groupes d'au moins 2 fiches équivalentes (dans la liste importée ou avec la base).
- */
+// Détecte les groupes d'au moins 2 fiches équivalentes (dans la liste importée ou avec la base)
 export function detecterDoublonsImport(fichesImportees, fichesExistantes = []) {
+  // rassembler les fiches existantes et celles pour lesquelles on fait importer()
   const toutes = [...fichesExistantes, ...fichesImportees];
+  // Liaison entre une fiche et une clé pour rassembler les fiches ayant la même clé
   const parCle = new Map();
   const avertissements = [];
 
+  // On parcours l'ensemble des fiches
   toutes.forEach((fiche, index) => {
     const { cle, avertissement } = calculerCleDoublon(fiche);
+    // Si une fiche a un avertissement, enregistrer l'index, la fiche concerné et le message généré
     if (avertissement) avertissements.push({ index, fiche, message: avertissement });
+    // Si la fiche ciblé n'a pas de clé, lui attribuer un tableau vide
     if (!parCle.has(cle)) parCle.set(cle, []);
+    // Récupérer le tableau vide correspondant à la clé, puis y ajouter la fiche à la fin
     parCle.get(cle).push(fiche);
   });
 
   const groupes = [];
   for (const [cle, fiches] of parCle.entries()) {
+    // Ignorer les fiches trouvées 1 seule fois (donc sans doublon)
     if (fiches.length < 2) continue;
 
+    // Trier les fiches
     const tries = trierFichesDoublon(fiches);
-    const identites = new Set(
-      fiches.map((f) => `${normaliserTexte(f.nom)} ${normaliserTexte(f.prenom)}`).filter(Boolean)
-    );
+    // Création d'un tableau sans doublon contenant le nom et prénom de chaque fiche
+    const identites = new Set(fiches.map((f) => `${normaliserTexte(f.nom)} ${normaliserTexte(f.prenom)}`).filter(Boolean));
 
+    // Construit les groupes avec les fiches triées, les conditions à vérifier et les potentielles
+    // Différences trouvées lors du tri
     groupes.push({
       cle,
       fiches: tries,
@@ -107,7 +117,7 @@ export function detecterDoublonsImport(fichesImportees, fichesExistantes = []) {
   return { groupes, avertissements };
 }
 
-/** Liste les champs qui diffèrent entre au moins deux fiches d'un groupe. */
+// Liste les champs qui diffèrent entre au moins deux fiches d'un groupe
 export function listerDifferences(fiches) {
   return CHAMPS_FICHE.filter((champ) => {
     const valeurs = new Set(fiches.map((f) => String(f[champ] ?? '').trim()));
@@ -115,7 +125,7 @@ export function listerDifferences(fiches) {
   });
 }
 
-/** Formate un groupe pour l'affichage humain et propose une action. */
+// Formate un groupe pour l'affichage "humain" et propose une action
 export function formaterGroupePourArbitrage(groupe, numeroGroupe, totalGroupes) {
   const lignes = [];
   lignes.push(`=== Groupe ${numeroGroupe}/${totalGroupes} : ${groupe.cle} ===`);
@@ -136,6 +146,7 @@ export function formaterGroupePourArbitrage(groupe, numeroGroupe, totalGroupes) 
     }
   });
 
+  // Indiquer les choix disponibles
   lignes.push('Actions possibles :');
   lignes.push('  [R1] retenir la fiche 1 et reporter les remarques/domaines des autres (défaut)');
   lignes.push('  [Sn] retenir uniquement la fiche n (ex: S1)');
@@ -146,10 +157,9 @@ export function formaterGroupePourArbitrage(groupe, numeroGroupe, totalGroupes) 
   return lignes.join('\n');
 }
 
-/**
- * Demande à l'utilisateur quelle action appliquer pour un groupe de doublons.
- * `rl` est une interface `readline/promises`.
- */
+// Demande à l'utilisateur quelle action appliquer pour un groupe de doublons.  
+// `rl` est une interface `readline/promises` (outil pour lire ce que tape l'utilisateur)
+
 export async function demanderActionDoublon(rl, groupe, numeroGroupe, totalGroupes) {
   console.log('\n' + formaterGroupePourArbitrage(groupe, numeroGroupe, totalGroupes));
 
@@ -177,6 +187,7 @@ export async function demanderActionDoublon(rl, groupe, numeroGroupe, totalGroup
       }
     }
 
+    // à afficher en cas de mauvaise saisie
     console.log('Saisie invalide. Exemples valides : R1, S1, C, G, P, ou Entrée pour R1.');
   }
 }
