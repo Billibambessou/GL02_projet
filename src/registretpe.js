@@ -2,29 +2,40 @@ import pkg from '@caporal/core';
 const { Program } = pkg;
 const cli = new Program();
 
-import { importer, formaterBilan } from './src/importer.js';
-import { StockageTemporaire } from './src/stockage.js';
+import { importer, formaterBilan } from './importer.js';
+import { StockageTemporaire } from './stockage.js';
+import promptSync from 'prompt-sync';
+import { associerDomaines, formaterRecapitulatif } from './associerDomaines.js';
+import { creerQuestionneurConsole, estInteractif } from './questionnaire.js';
+import { resoudreDomaines } from './domaines.js';
+
+const prompt = promptSync({ sigint: true });
 
 
 
 cli
 	.command('importer', 'Importer <file> en utilisant le bon parser')
 	.argument('[file]', 'Le fichier à importer')
+    .option('--domaine <nom>', 'Domaine à appliquer aux contacts sans domaine')
 	.option('--aide', 'donne plus d info sur la commande', { validator : cli.BOOLEAN, default: false })
-    .action(({args, options, logger}) => {
-		if (options.aide === true){
+    .action(async ({ args, options }) => {
+        if (options.aide === true) {
             console.log('blablabla');
-        } else {
-            const stockage = new StockageTemporaire();   // optionnel, voir plus bas
-            const { rapports, code } = importer(args.file, { stockage });
-
-            console.log(formaterBilan(rapports));        // bilan prêt à afficher
-            process.exitCode = code;
-            
+            return;
         }
 
+        const stockage = new StockageTemporaire();
+        const { rapports, code } = await importer(args.file, { stockage });
+        console.log(formaterBilan(rapports));
 
-	})
+        const { retenus, ignores, recap } = await associerDomaines(stockage.lister(), {
+            domaines: resoudreDomaines(options.domaine),
+            demander: estInteractif() ? creerQuestionneurConsole(prompt) : null,
+        });
+        console.log(formaterRecapitulatif(recap, ignores));
+
+        process.exitCode = code;
+    })
 
     .command('exporter', 'Exporter <file> en utilisant le bon parser')
 	.argument('[file]', 'Le fichier à exporter')
