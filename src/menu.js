@@ -15,10 +15,15 @@ import promptSync from "prompt-sync";
 
 const prompt = promptSync({ sigint: true });
 
+import { importer, formaterBilan } from './importer.js';
+import { StockageTemporaire } from './stockage.js';
 
 let userInput;
+let chemins;
 
-import { exec } from 'node:child_process';
+const stockage = new StockageTemporaire();
+
+//import { exec } from 'node:child_process';
 
 do {
 
@@ -29,18 +34,17 @@ do {
             console.log("Vous aves choisi 0");
             break;
         case "1":
-            //console.log("Vous aves choisi 1");
-            exec('node otherScript.js', (error, stdout, stderr) => {
-                if (error) {
-                    console.error(`Execution error: ${error.message}`);
-                    return;
-                }
-                if (stderr) {
-                    console.error(`Error output: ${stderr}`);
-                    return;
-                }
-                console.log(`Output: ${stdout}`);
-                });
+            
+            do{
+                chemins = prompt("Entrez le chemin du fichier que vous souahitez importer :");
+                
+                const { rapports, code } = await importer(chemins, { stockage });
+
+                console.log(formaterBilan(rapports));
+                process.exitCode = code;
+
+
+            }while(process.exitCode == 2);
             break;
         case "2":
             console.log("Vous aves choisi 2");

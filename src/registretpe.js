@@ -2,29 +2,29 @@ import pkg from '@caporal/core';
 const { Program } = pkg;
 const cli = new Program();
 
-import { importer, formaterBilan } from './src/importer.js';
-import { StockageTemporaire } from './src/stockage.js';
+import { importer, formaterBilan } from './importer.js';
+import { StockageTemporaire } from './stockage.js';
+import { consulter } from './consulter.js';
+import promptSync from "prompt-sync";
 
+const stockage = new StockageTemporaire();
 
 
 cli
 	.command('importer', 'Importer <file> en utilisant le bon parser')
 	.argument('[file]', 'Le fichier à importer')
 	.option('--aide', 'donne plus d info sur la commande', { validator : cli.BOOLEAN, default: false })
-    .action(({args, options, logger}) => {
-		if (options.aide === true){
+    .action(async ({ args, options, logger }) => {
+        if (options.aide) {
             console.log('blablabla');
-        } else {
-            const stockage = new StockageTemporaire();   // optionnel, voir plus bas
-            const { rapports, code } = importer(args.file, { stockage });
-
-            console.log(formaterBilan(rapports));        // bilan prêt à afficher
-            process.exitCode = code;
-            
+            return;
         }
+        const { rapports, code } = await importer(args.file, { stockage });
 
+        console.log(formaterBilan(rapports));
+        process.exitCode = code;
 
-	})
+    })
 
     .command('exporter', 'Exporter <file> en utilisant le bon parser')
 	.argument('[file]', 'Le fichier à exporter')
@@ -40,13 +40,46 @@ cli
     })
 
     .command('consulter', 'Comme son nom l indique')
-	.argument('[file]', 'Le fichier à consulter')
+    .argument('[chemin]', 'Chemin du dossier à consulter')
 	.option('--aide', 'donne plus d info sur la commande', { validator : cli.BOOLEAN, default: false })
-    .action(({args, options, logger}) => {
+    .option('--domaine [nomDomaine]', 'filtrer par domaine', { validator : cli.BOOLEAN, default: false })
+    .action(async({args, options, logger}) => {
 		if (options.aide === true){
             console.log('blablabla');
+        } else if (options.domaine === true){
+            console.log("1 Boissons et fontaine à eau");
+            console.log("2 Cessions et transmission");
+            console.log("3 Compatibilité et gestion");
+            console.log("4 Imprimante multifonction photocopieur");
+            console.log("5 Permanence téléphonique");
+            console.log("6 Portiques de sécurité");
+
+            userInput = prompt("Entrez votre choix : ");
+
+            switch(userInput) {
+                case "1":
+                    console.log("Vous aves choisi 2");
+                    break;
+                case "2":
+                    console.log("Vous aves choisi 3");
+                    break;
+                case "3":
+                    console.log("Vous aves choisi 4");
+                    break;
+                case "4":
+                    console.log("Vous aves choisi 5");
+                    break;
+                case "5":
+                    console.log("Vous aves choisi 6");
+                    break;
+                case "6":
+                    console.log("Vous aves choisi 7");
+                    break;
+                default:
+                    console.log("Vous n'avez pas choisi une des options");
+            }
         } else {
-            
+            await consulter(args.chemin); // default option "../data_SujetB"
         }
 
 
@@ -118,5 +151,5 @@ cli
     })
 
 
-cli.run(process.argv.slice(2));
-   
+await cli.run(process.argv.slice(2));
+
