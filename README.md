@@ -310,3 +310,40 @@ import { domainesDe } from './src/domaines/domaines.js';
 |`historique/suivi.test.js`|regroupement par courriel, historique, « Sans suivi », courriel inconnu|
 |`historique/chronologie.test.js`|tri, déduplication, période, filtre par domaine, entrées non datées, erreurs d'usage|
 
+Pour créer la CLI ou le menu, `src/consulter.js` permet de charger et filtrer la base `BaseProspect` à partir d'un répertoire de domaines.
+
+## Utilisation de consulter et filtrer
+
+### Code pour tester les fonctions consulter et filtrer
+```js
+import { consulter, filtrer } from './consulter.js';
+
+const base = await consulter('../data_SujetB');
+console.log(JSON.stringify(base, null, 2));
+
+await filtrer('../data_SujetB');
+```
+
+### `consulter(cheminDossier)`
+
+- `consulter` est **asynchrone** : il faut écrire `await`.
+- `cheminDossier` : chemin du dossier contenant les sous-répertoires de domaines (par exemple `../data_SujetB`).
+- Elle **ne print rien** elle-même : elle parcourt le dossier, importe les fichiers lus via `importer(..., { stockage })` et `stockage.transmettre()`, puis **retourne l'objet `base`** (`{ [domaine]: contacts[] }`).
+- Si aucun contact n'est trouvé pour un domaine, elle utilise le nom du répertoire (`domaine.name`) comme clé de repli.
+
+### `filtrer(cheminDossier)`
+
+- `filtrer` est **asynchrone** : il faut écrire `await`.
+- `cheminDossier` : chemin du dossier de la base à charger.
+- Elle appelle `await consulter(cheminDossier)`, affiche un menu numéroté (`1` à `6`), demande le choix de l'utilisateur via `prompt-sync`, filtre `base` selon l'expression régulière du domaine choisi et **affiche le résultat en JSON** (`console.log`) sans retourner de valeur (`undefined`).
+- La boucle redemande un choix tant que la saisie ne correspond pas à `1`–`6`.
+
+### Points d'attention dans `consulter.js`
+
+| Utilisation / Comportement | Détail |
+| - | - |
+| `await consulter(cheminDossier)` | retourne `base` (`{ [domaine]: contacts[] }`) sans rien afficher |
+| `await filtrer(cheminDossier)` | interactif (`prompt`) : affiche le JSON filtré mais ne retourne rien |
+| `Object.values(base ?? {}).flat()` | aplatit la base en un seul tableau de contacts pour les autres traitements (`doublons`, `chronologie`, etc.) |
+| `base` est une variable globale du module | réutiliser `consulter` sur un autre chemin met à jour/conserve les clés de `base` dans l'état du module |
+
