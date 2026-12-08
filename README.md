@@ -186,7 +186,21 @@ if (code === 0) {
 
 process.exitCode = code;
 ```
+### Explications
 
+`Imports` (readline, process, importer.js, doublons.js) : charge les outils pour lire au clavier dans le terminal, importer les fichiers passés en argument et détecter/arbitrer les doublons.
+
+`Import des fichiers` : lance await importer(process.argv.slice(2)) pour lire les fichiers .vcf / .bp et affiche le bilan (formaterBilan).
+
+`Détection des doublons` (if (code === 0)) : si l'import a réussi, récupère les contacts avec stockage.lister() et appelle detecterDoublonsImport(...). Les éventuels avertissements (ex. courriel mal formé) sont affichés avec console.warn.
+
+`Arbitrage interactif` :
+
+   S'il n'y a aucun doublon, affiche 'Aucun doublon détecté'..
+
+   S'il y en a, ouvre une interface readline (createInterface), boucle sur chaque groupe de doublons pour poser la question à l'utilisateur (demanderActionDoublon), enregistre les réponses dans decisions, puis ferme proprement rl dans le bloc finally.
+
+Code de sortie : affecte code à process.exitCode pour renvoyer le bon statut au système.
 ## F-07 - Préserver le suivi commercial
 
 Une remarque est une suite d'entrées séparées par `;`. Une entrée s'écrit `jj/mm/aa - texte` ou `jj/mm/aa : texte`, ou bien c'est un texte sans date.
