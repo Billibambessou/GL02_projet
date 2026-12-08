@@ -85,7 +85,9 @@ export async function traiterGroupes(groupes, { enBase, interactif, auto = false
     const bilan = { arbitres: 0, modifies: 0, inchanges: 0 };
     for (const [i, groupe] of groupes.entries()) {
         let action;
-        if (auto && !groupe.aVerifier && groupe.differences.every((c) => c === 'remarque')) {
+        const dejaEnBase = groupe.fiches.filter((f) => enBase.has(f));
+        const fusionSure = dejaEnBase.length === 0 || consolide(dejaEnBase);
+        if (auto && fusionSure && !groupe.aVerifier && groupe.differences.every((c) => c === 'remarque')) {
             action = { type: 'R', index: 0 };
         } else if (!interactif) {
             action = { type: 'P' };
@@ -101,3 +103,8 @@ export async function traiterGroupes(groupes, { enBase, interactif, auto = false
     }
     return { supprimees, ajoutees, perdues, bilan };
 }
+
+/** Fiches déjà consolidées : même contenu, un seul exemplaire par domaine. */
+export const consolide = (fiches) =>
+    new Set(fiches.map((f) => f.domaine)).size === fiches.length
+    && new Set(fiches.map(ficheVersBP)).size === 1;

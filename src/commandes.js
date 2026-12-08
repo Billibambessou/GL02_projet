@@ -7,7 +7,7 @@ import { creerQuestionneurConsole, estInteractif } from './domaines/questionnair
 import { consulterSuivi, formaterSuivi } from './historique/suivi.js';
 import { construireChronologie, formaterChronologie, lireDateCLI } from './historique/chronologie.js';
 import { detecterDoublonsImport, demanderActionDoublon, normaliserTexte } from './doublons.js';
-import { traiterGroupes, creerComposeur, eclater } from './arbitrage.js';
+import { traiterGroupes, creerComposeur, eclater, consolide } from './arbitrage.js';
 import { chargerBase, preparerEcritures, appliquerEcritures } from './base.js';
 import { selectionnerProspects, lignesTableau, rappelFiltre } from './consulter.js';
 import { genererVcf } from './exporter.js';
@@ -136,7 +136,7 @@ export async function commandeImporter({ fichiers, base, domaine, simuler }) {
 export async function commandeDoublons({ base, domaine, simuler }) {
     const domaines = resoudreDomaines(domaine).map(normaliserTexte);
     const { fiches, rapports } = await chargerBase(base);
-    const { groupes: tous } = detecterDoublonsImport([], fiches);
+    const tous = detecterDoublonsImport([], fiches).groupes.filter((g) => !consolide(g.fiches));
     const groupes = domaines.length
         ? tous.filter((g) => g.fiches.some((f) => domainesDe(f).some((d) => domaines.includes(normaliserTexte(d)))))
         : tous;
