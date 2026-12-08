@@ -5,13 +5,15 @@ const cli = new Program();
 import { importer, formaterBilan } from './importer.js';
 import { StockageTemporaire } from './stockage.js';
 import promptSync from 'prompt-sync';
+import { consulter } from './consulter.js';
 import { associerDomaines, formaterRecapitulatif } from './domaines/associerDomaines.js';
 import { creerQuestionneurConsole, estInteractif } from './domaines/questionnaire.js';
 import { resoudreDomaines } from './domaines/domaines.js';
-import { executer, commandeSuivi, commandeChronologie} from './commandes.js';
+import { executer, commandeSuivi, commandeChronologie } from './commandes.js';
 
 const prompt = promptSync({ sigint: true });
 
+const stockage = new StockageTemporaire();
 
 
 cli
@@ -25,7 +27,6 @@ cli
             return;
         }
 
-        const stockage = new StockageTemporaire();
         const { rapports, code } = await importer(args.file, { stockage });
         console.log(formaterBilan(rapports));
 
@@ -39,8 +40,8 @@ cli
         process.exitCode = code;
     })
 
-    .command('exporter', 'Exporter <file> en utilisant le bon parser')
-	.argument('[file]', 'Le fichier à exporter')
+    .command('exporter', "Exporter le fichier à l'index <index>")
+	.argument('index', "L'index du fichier à exporter dans le stockage")
 	.option('--aide', 'donne plus d info sur la commande', { validator : cli.BOOLEAN, default: false })
     .action(({args, options, logger}) => {
 		if (options.aide === true){
@@ -53,13 +54,80 @@ cli
     })
 
     .command('consulter', 'Comme son nom l indique')
-	.argument('[file]', 'Le fichier à consulter')
+    .argument('[chemin]', 'Chemin du dossier à consulter')
 	.option('--aide', 'donne plus d info sur la commande', { validator : cli.BOOLEAN, default: false })
-    .action(({args, options, logger}) => {
+    .option('--domaine [nomDomaine]', 'filtrer par domaine', { validator : cli.BOOLEAN, default: false })
+    .action(async({args, options, logger}) => {
 		if (options.aide === true){
             console.log('blablabla');
-        } else {
+        } else if (options.domaine === true){
+            console.log("1 Boissons et fontaine à eau");
+            console.log("2 Cessions et transmission");
+            console.log("3 Compatibilité et gestion");
+            console.log("4 Imprimante multifonction photocopieur");
+            console.log("5 Permanence téléphonique");
+            console.log("6 Portiques de sécurité");
 
+            const base = await consulter(args.chemin); // default option "../data_SujetB"
+            let userInput; 
+            let regexDomaine;
+            let base_filtre;
+
+            do {
+                userInput = prompt("Entrez votre choix : ");
+
+                switch(userInput) {
+                    case "1":
+                        regexDomaine = /^(?:Boissons et fontaine à eau|BoissonsEtFontaineAEau)$/i;
+                        base_filtre = Object.fromEntries(
+                            Object.entries(base).filter(([domaine]) => regexDomaine.test(domaine))
+                        );
+                        console.log("%s", JSON.stringify(base_filtre, null, 2));
+
+                        break;
+                    case "2":
+                        regexDomaine = /^(?:Cession et transmission entreprise|CessionEtTransmissionEntreprise)$/i;
+                        base_filtre = Object.fromEntries(
+                            Object.entries(base).filter(([domaine]) => regexDomaine.test(domaine))
+                        );
+                        console.log("%s", JSON.stringify(base_filtre, null, 2));
+                        break;
+                    case "3":
+                        regexDomaine = /^(?:Comptabilit et gestion|ComptabilitEtGestion)$/i;
+                        base_filtre = Object.fromEntries(
+                            Object.entries(base).filter(([domaine]) => regexDomaine.test(domaine))
+                        );
+                        console.log("%s", JSON.stringify(base_filtre, null, 2));
+                        break;
+                    case "4":
+                        regexDomaine = /^(?:Imprimante Multifonction & Photocopieur|ImprimanteMultifonctionPhotocopieur)$/i;
+                        base_filtre = Object.fromEntries(
+                            Object.entries(base).filter(([domaine]) => regexDomaine.test(domaine))
+                        );
+                        console.log("%s", JSON.stringify(base_filtre, null, 2));
+                        break;
+                    case "5":
+                        regexDomaine = /^(?:Permanence Téléphonique|PermanenceTelephonique)$/i;
+                        base_filtre = Object.fromEntries(
+                            Object.entries(base).filter(([domaine]) => regexDomaine.test(domaine))
+                        );
+                        console.log("%s", JSON.stringify(base_filtre, null, 2));
+                        break;
+                    case "6":
+                        regexDomaine = /^(?:Portiques de sécurité|PortiquesDeSecurite)$/i;
+                        base_filtre = Object.fromEntries(
+                            Object.entries(base).filter(([domaine]) => regexDomaine.test(domaine))
+                        );
+                        console.log("%s", JSON.stringify(base_filtre, null, 2));
+                        break;
+                    default:
+                        console.log("Vous n'avez pas choisi une des options");
+                }
+            } while (!userInput.match(/[1-6]/));
+
+        } else {
+            const base = await consulter(args.chemin); // default option "../data_SujetB"
+            console.log("%s", JSON.stringify(base, null, 2));
         }
 
 
@@ -116,5 +184,5 @@ cli
     })
 
 
-cli.run(process.argv.slice(2));
-   
+await cli.run(process.argv.slice(2));
+
