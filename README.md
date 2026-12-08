@@ -132,6 +132,61 @@ Un `--domaine` qui n'est pas dans le référentiel arrête la commande avant tou
 
 Les contacts déjà classés (fichiers BaseProspect, qui ont une ligne `### Domaine :`) ne passent pas par F-02.
 
+## F-06 - Gestion des doublons
+
+Ce module sert à détecter les fiches en doublon à l'importation (ou avec des fiches existantes), à les trier selon leur date (fraîcheur) et à proposer une action humaine en conséquence
+
+### Explication des fonctions
+
+|Fonction|Rôle|
+|-|-|
+|`normaliserTexte(valeur)`|retire les accents (NFD + diacritiques), passe en minuscules et réduit les suites d'espaces à un seul espace afin de comparer les textes de manière homogène|
+|`calculerCleDoublon(fiche)`|calcule la clé d'équivalence d'une fiche :<br>- `email:courriel` si  courriel valide (minuscules/sans espaces)<br>- `id:nom/prenom/entreprise` si pas de courriel ou mal formé (ajout message d'avertissement).|
+|`trierFichesDoublon(fiches)`|trie les fiches d'un même groupe en plaçant : <br>>>>la plus à jour (date la plus récente trouvée dans les remarques `jj/mm/aa`)<br>>>la plus complète (nombre de champs non vides)<br>>selon l'ordre d'arrivée.|
+|`detecterDoublonsImport(fichesImportees, fichesExistantes)`|regroupe les fiches ayant la même clé dans une `Map`, ne garde que les groupes contenant au moins 2 fiches<br>Indique celle recommandée (`reference`), les champs différents(`differences`) et signal `aVerifier: true` si le même courriel apparaît sous des noms/prénoms différents|
+|`listerDifferences(fiches)`|compare les champs(`CHAMPS_FICHE`) entre les fiches d'un groupe.<br>Renvoie ceux avec au moins 2 valeurs distinctes.
+|`formaterGroupePourArbitrage(groupe, numeroGroupe, totalGroupes)`|Prépare un texte pour terminal, avec numéro de groupe, éventuelle alerte à vérifier, les champs différents marqués par `*`, les valeurs de chaque fiche et les actions disponibles(`R1`,`Sn`,`C`,`G`,`P`).
+|`demanderActionDoublon(rl, groupe, numeroGroupe, totalGroupes)`|Lit le choix utilisateur (`R1` par défaut si saisie vide), redemande tant qu'il n'est pas valide.
+
+
+### Code de test
+
+```js
+import { createInterface } from 'node:readline/promises';
+import { stdin as input, stdout as output } from 'node:process';
+import { importer, formaterBilan } from './src/importer.js';
+import { detecterDoublonsImport, demanderActionDoublon } from './src/doublons.js';
+
+const { stockage, rapports, code } = await importer(process.argv.slice(2));
+console.log(formaterBilan(rapports));
+
+if (code === 0) {
+  const { groupes, avertissements } = detecterDoublonsImport(stockage.lister());
+
+  for (const av of avertissements) {
+    console.warn(`Avertissement doublon : ${av.message}`);
+  }
+
+  if (groupes.length === 0) {
+    console.log('Aucun doublon détecté.');
+  } else {
+    const rl = createInterface({ input, output });
+    try {
+      const decisions = [];
+      for (let i = 0; i < groupes.length; i++) {
+        const decision = await demanderActionDoublon(rl, groupes[i], i + 1, groupes.length);
+        decisions.push({ groupe: groupes[i], decision });
+      }
+      console.log('Décisions enregistrées :', decisions);
+    } finally {
+      rl.close();
+    }
+  }
+}
+
+process.exitCode = code;
+```
+
 ## F-07 - Préserver le suivi commercial
 
 Une remarque est une suite d'entrées séparées par `;`. Une entrée s'écrit `jj/mm/aa - texte` ou `jj/mm/aa : texte`, ou bien c'est un texte sans date.
@@ -237,17 +292,4 @@ import { domainesDe } from './src/domaines/domaines.js';
 |`historique/remarques.test.js`|découpage des entrées, dates impossibles, déduplication, tri, idempotence de la fusion|
 |`historique/suivi.test.js`|regroupement par courriel, historique, « Sans suivi », courriel inconnu|
 |`historique/chronologie.test.js`|tri, déduplication, période, filtre par domaine, entrées non datées, erreurs d'usage|
-
-
-## Gestion des doublons
-
-Ce module sert à détecter les fiches en doublon à l'importation (ou avec des fiches existantes), à les trier selon leur date (fraîcheur) et à proposer une action humaine en conséquence
-
-### Explication des fonctions
-
-|Fonction|Rôle|
-|-|-|
-|`normaliserTexte(valeur)`|retire les accents (NFD + diacritiques), passe en minuscules et réduit les suites d'espaces à un seul espace afin de comparer les textes de manière homogène|
-|`calculerCleDoublon(fiche)`|calcule la clé d'équivalence d'une fiche :<br>- `email:courriel` si  courriel valide (minuscules/sans espaces)<br>- `id:nom/prenom/entreprise` si pas de courriel ou mal formé (ajout message d'avertissement)
-|`trierFichesDoublon(fiches)`|trie les fiches d'un même groupe en plaçant : <br>>>>la plus à jour (date la plus récente trouvée dans les remarques jj/mm/aa)<br>>>la plus complète (nombre de champs non vides)<br>>selon l'ordre d'arrivée
 
