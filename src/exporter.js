@@ -42,15 +42,22 @@ function contactToText(contact) {
 }
 
 export async function exporter(contact) {
+    try {
+        const contactFormate = contactToText(contact);
+        let date = new Date().toISOString().slice(0, 10).replaceAll("-", "");
+        let nomFichier = `export_${date}.vcf`;
 
+        try{
+            await writeFile(nomFichier, contactFormate, 'utf8');
+        } catch(e){
+            return 2;
+        }
 
-    const contactFormate = contactToText(contact);
+    } catch(e){
+        return 1;
+    }
 
-    let date = new Date().toISOString().slice(0, 10).replaceAll("-", "");
-    let nomFichier = `export_${date}.vcf`;
-
-
-    await writeFile(nomFichier, contactFormate, 'utf8');
+    return 0;
 
 
 }

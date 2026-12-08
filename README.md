@@ -37,7 +37,8 @@ await exporter(stockage.contacts[0]);
 
 * `exporter` est **asynchrone** : il faut écrire `await`.
 * `contact` : un contact valide, déjà importé et mis sous le format de stockage (idéalement à récuperer depuis stockage)
-* Elle ne renvoie rien
+* Elle renvoie `code` :
+  * `code` : `0` si aucune erreur, `1` si erreur durant la préparation du contenu, et `2` si erreur pendant la création du fichier.
 * Elle produit un fichier `export_aaaammjj.vcf` qui contient la carte de contact sous le format vCard
 
 ### Le stockage

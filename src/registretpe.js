@@ -26,8 +26,8 @@ cli
 
     })
 
-    .command('exporter', 'Exporter <file> en utilisant le bon parser')
-	.argument('[file]', 'Le fichier à exporter')
+    .command('exporter', "Exporter le fichier à l'index <index>")
+	.argument('index', "L'index du fichier à exporter dans le stockage")
 	.option('--aide', 'donne plus d info sur la commande', { validator : cli.BOOLEAN, default: false })
     .action(({args, options, logger}) => {
 		if (options.aide === true){

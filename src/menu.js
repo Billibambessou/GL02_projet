@@ -17,9 +17,11 @@ const prompt = promptSync({ sigint: true });
 
 import { importer, formaterBilan } from './importer.js';
 import { StockageTemporaire } from './stockage.js';
+import {exporter} from "./exporter.js";
 
 let userInput;
 let chemins;
+let index;
 
 const stockage = new StockageTemporaire();
 
@@ -31,7 +33,7 @@ do {
 
     switch(userInput) {
         case "0":
-            console.log("Vous aves choisi 0");
+            console.log("Quitter...");
             break;
         case "1":
             
@@ -47,7 +49,15 @@ do {
             }while(process.exitCode == 2);
             break;
         case "2":
-            console.log("Vous aves choisi 2");
+            do{
+                index = prompt("Entrez l'index du contact que vous souahitez exporter :");
+
+                const code  = await exporter(stockage.lister()[parseInt(index)]);
+
+                process.exitCode = code;
+
+
+            }while(process.exitCode != 0);
             break;
         case "3":
             console.log("Vous aves choisi 3");
@@ -67,6 +77,6 @@ do {
         default:
             console.log("Vous n'avez pas choisi une des options");
     }
-} while (!userInput.match(/[0-7]/));
+} while (userInput != '0');
 
 
