@@ -85,4 +85,15 @@ Un contact issu d'un vCard a `domaine: ""`, car le vCard ne fournit pas cette in
 Pour l'aperçu des changements, nous avons jugé qu'il était plus pertinent que les personnes qui implémentent les fonctionnalités correspondantes en ajoute un (adapté à la fonctionnalité, donc suppression des doublons pour la fonctionnalité gestion des doublons par exemple) avant d'effectuer des changements.
 
 
+## Gestion des doublons
+
+Ce module sert à détecter les fiches en doublon à l'importation (ou avec des fiches existantes), à les trier selon leur date (fraîcheur) et à proposer une action humaine en conséquence
+
+### Explication des fonctions
+
+|Fonction|Rôle|
+|-|-|
+|`normaliserTexte(valeur)`|retire les accents (NFD + diacritiques), passe en minuscules et réduit les suites d'espaces à un seul espace afin de comparer les textes de manière homogène|
+|`calculerCleDoublon(fiche)`|calcule la clé d'équivalence d'une fiche :<br>- `email:courriel` si  courriel valide (minuscules/sans espaces)<br>- `id:nom/prenom/entreprise` si pas de courriel ou mal formé (ajout message d'avertissement)
+|`trierFichesDoublon(fiches)`|trie les fiches d'un même groupe en plaçant : <br>>>>la plus à jour (date la plus récente trouvée dans les remarques jj/mm/aa)<br>>>la plus complète (nombre de champs non vides)<br>>selon l'ordre d'arrivée
 
