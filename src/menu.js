@@ -17,9 +17,15 @@ const prompt = promptSync({ sigint: true });
 
 import { importer, formaterBilan } from './importer.js';
 import { StockageTemporaire } from './stockage.js';
+<<<<<<< Updated upstream
 import {exporter} from "./exporter.js";
+=======
+import { consulter } from './consulter.js';
+>>>>>>> Stashed changes
 
 let userInput;
+let choixConsulter;
+let choixBase;
 let chemins;
 let index;
 
@@ -60,7 +66,84 @@ do {
             }while(process.exitCode != 0);
             break;
         case "3":
-            console.log("Vous aves choisi 3");
+            choixBase = prompt("Entrez le chemin de la base de données à consulter : ");
+            const base = await consulter(choixBase);
+            choixConsulter = prompt("Souhaitez vous 1 : consulter ou 2 : filtrer ? ");
+            do {
+                switch (choixConsulter){
+                    case "1":
+                        console.log("%s", JSON.stringify(base, null, 2));
+                        break;
+                    case "2": 
+                        console.log("1 Boissons et fontaine à eau");
+                        console.log("2 Cessions et transmission");
+                        console.log("3 Compatibilité et gestion");
+                        console.log("4 Imprimante multifonction photocopieur");
+                        console.log("5 Permanence téléphonique");
+                        console.log("6 Portiques de sécurité");
+
+                        let choixFiltre; 
+                        let regexDomaine;
+                        let base_filtre;
+
+                        do {
+                            choixFiltre = prompt("Entrez votre choix : ");
+
+                            switch(choixFiltre) {
+                                case "1":
+                                    regexDomaine = /^(?:Boissons et fontaine à eau|BoissonsEtFontaineAEau)$/i;
+                                    base_filtre = Object.fromEntries(
+                                        Object.entries(base).filter(([domaine]) => regexDomaine.test(domaine))
+                                    );
+                                    console.log("%s", JSON.stringify(base_filtre, null, 2));
+
+                                    break;
+                                case "2":
+                                    regexDomaine = /^(?:Cession et transmission entreprise|CessionEtTransmissionEntreprise)$/i;
+                                    base_filtre = Object.fromEntries(
+                                        Object.entries(base).filter(([domaine]) => regexDomaine.test(domaine))
+                                    );
+                                    console.log("%s", JSON.stringify(base_filtre, null, 2));
+                                    break;
+                                case "3":
+                                    regexDomaine = /^(?:Comptabilit et gestion|ComptabilitEtGestion)$/i;
+                                    base_filtre = Object.fromEntries(
+                                        Object.entries(base).filter(([domaine]) => regexDomaine.test(domaine))
+                                    );
+                                    console.log("%s", JSON.stringify(base_filtre, null, 2));
+                                    break;
+                                case "4":
+                                    regexDomaine = /^(?:Imprimante Multifonction & Photocopieur|ImprimanteMultifonctionPhotocopieur)$/i;
+                                    base_filtre = Object.fromEntries(
+                                        Object.entries(base).filter(([domaine]) => regexDomaine.test(domaine))
+                                    );
+                                    console.log("%s", JSON.stringify(base_filtre, null, 2));
+                                    break;
+                                case "5":
+                                    regexDomaine = /^(?:Permanence Téléphonique|PermanenceTelephonique)$/i;
+                                    base_filtre = Object.fromEntries(
+                                        Object.entries(base).filter(([domaine]) => regexDomaine.test(domaine))
+                                    );
+                                    console.log("%s", JSON.stringify(base_filtre, null, 2));
+                                    break;
+                                case "6":
+                                    regexDomaine = /^(?:Portiques de sécurité|PortiquesDeSecurite)$/i;
+                                    base_filtre = Object.fromEntries(
+                                        Object.entries(base).filter(([domaine]) => regexDomaine.test(domaine))
+                                    );
+                                    console.log("%s", JSON.stringify(base_filtre, null, 2));
+                                    break;
+                                default:
+                                    console.log("Vous n'avez pas choisi une des options");
+                            }
+                        } while (!userInput.match(/[1-6]/));
+
+                        break;
+                    default : 
+                        console.log("Vous n'avez pas choisi une des options valables");
+                }
+            }while(!choixConsulter.match(/[1-2]/));
+
             break;
         case "4":
             console.log("Vous aves choisi 4");

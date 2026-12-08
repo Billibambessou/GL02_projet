@@ -6,7 +6,7 @@ import { StockageTemporaire } from './stockage.js';
 const stockage = new StockageTemporaire();
 let base = {};
 
-async function consulter(cheminDossier){
+export async function consulter(cheminDossier){
     //try {
         const domaines = await readdir(cheminDossier, { withFileTypes: true });
     
@@ -30,13 +30,12 @@ async function consulter(cheminDossier){
                 const cleDomaine = contactsDomaine[0]?.["domaine"]??domaine.name;
                 base[cleDomaine] = contactsDomaine;
                 }
-                console.log('Domaine enregistré :', domaine.name);
+                //console.log('Domaine enregistré :', domaine.name);
             }
         }
     /*} catch (err) {
         console.error('Erreur lors du chargement de la base');
     }*/
-    console.log("%s", JSON.stringify(base, null, 2));
     return base;
 }
 
