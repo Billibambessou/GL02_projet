@@ -201,6 +201,9 @@ process.exitCode = code;
    S'il y en a, ouvre une interface readline (createInterface), boucle sur chaque groupe de doublons pour poser la question à l'utilisateur (demanderActionDoublon), enregistre les réponses dans decisions, puis ferme proprement rl dans le bloc finally.
 
 `Code de sortie` : affecte code à process.exitCode pour renvoyer le bon statut au système.
+
+
+
 ## F-07 - Préserver le suivi commercial
 
 Une remarque est une suite d'entrées séparées par `;`. Une entrée s'écrit `jj/mm/aa - texte` ou `jj/mm/aa : texte`, ou bien c'est un texte sans date.
