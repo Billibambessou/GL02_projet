@@ -1,6 +1,6 @@
-import { ErreurUsage } from './erreurs.js';
-import { calculerCleDoublon, normaliserTexte } from './doublons.js';
-import { domainesDe } from './domaines.js';
+import { ErreurUsage } from '../erreurs.js';
+import { calculerCleDoublon, normaliserTexte } from '../doublons.js';
+import { domainesDe } from '../domaines/domaines.js';
 import { dateISO, reunirHistoriques, versJJMMAA } from './remarques.js';
 import { regrouperParProspect, trouverFiches } from './suivi.js';
 

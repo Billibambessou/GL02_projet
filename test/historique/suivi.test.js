@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { consulterSuivi, formaterSuivi, regrouperParProspect } from '../src/suivi.js';
+import { consulterSuivi, formaterSuivi, regrouperParProspect } from '../../src/historique/suivi.js';
 
 const fiche = (o) => ({ nom: 'Smith', prenom: 'Dan', entreprise: 'Sodexim', fonction: '', email: 'smithd@centre.fr', telephone1: '', remarque: '', domaine: 'Boissons et fontaine à eau', ...o });
 

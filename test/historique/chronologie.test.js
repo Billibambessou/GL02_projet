@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { construireChronologie, formaterChronologie, lireDateCLI } from '../src/chronologie.js';
-import { ErreurUsage } from '../src/erreurs.js';
+import { construireChronologie, formaterChronologie, lireDateCLI } from '../../src/historique/chronologie.js';
+import { ErreurUsage } from '../../src/erreurs.js';
 
 const parc = (remarque) => ({ nom: 'Parc', prenom: 'Marie', entreprise: 'OpenClose', email: 'marie.parc@direct.com.uk', domaine: 'Portiques de sécurité', remarque });
 const fiches = [

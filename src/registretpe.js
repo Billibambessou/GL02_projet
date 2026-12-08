@@ -5,9 +5,9 @@ const cli = new Program();
 import { importer, formaterBilan } from './importer.js';
 import { StockageTemporaire } from './stockage.js';
 import promptSync from 'prompt-sync';
-import { associerDomaines, formaterRecapitulatif } from './associerDomaines.js';
-import { creerQuestionneurConsole, estInteractif } from './questionnaire.js';
-import { resoudreDomaines } from './domaines.js';
+import { associerDomaines, formaterRecapitulatif } from './domaines/associerDomaines.js';
+import { creerQuestionneurConsole, estInteractif } from './domaines/questionnaire.js';
+import { resoudreDomaines } from './domaines/domaines.js';
 import { executer, commandeSuivi, commandeChronologie} from './commandes.js';
 
 const prompt = promptSync({ sigint: true });

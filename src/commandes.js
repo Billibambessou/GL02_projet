@@ -2,9 +2,9 @@ import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { importer } from './importer.js';
 import { ErreurDonnees, ErreurUsage } from './erreurs.js';
-import { resoudreDomaines } from './domaines.js';
-import { consulterSuivi, formaterSuivi } from './suivi.js';
-import { construireChronologie, formaterChronologie, lireDateCLI } from './chronologie.js';
+import { resoudreDomaines } from './domaines/domaines.js';
+import { consulterSuivi, formaterSuivi } from './historique/suivi.js';
+import { construireChronologie, formaterChronologie, lireDateCLI } from './historique/chronologie.js';
 
 async function fichiersBP(dossier) {
     const fichiers = [];
@@ -42,7 +42,7 @@ export async function commandeChronologie({ base, prospect, domaine, du, au }) {
     return { sortie: formaterChronologie(construireChronologie(fiches, filtres)), code: 0 };
 }
 
-/** Affiche le résultat ou l'erreur et positionne le code de retour (5.1). */
+/** Affiche le résultat ou l'erreur et positionne le code de retour (5.1) */
 export async function executer(commande) {
     try {
         const { sortie, code } = await commande();

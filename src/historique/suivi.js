@@ -1,7 +1,7 @@
-import { calculerCleDoublon } from './doublons.js';
-import { domainesDe } from './domaines.js';
+import { calculerCleDoublon } from '../doublons.js';
+import { domainesDe } from '../domaines/domaines.js';
 import { reunirHistoriques } from './remarques.js';
-import { normaliserCourriel } from './vcardParser.js';
+import { normaliserCourriel } from '../vcardParser.js';
 
 const cleCourriel = (c = '') => normaliserCourriel(c).replace(/\s+/g, '');
 

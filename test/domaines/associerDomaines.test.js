@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { associerDomaines, analyserReponse, MAX_TENTATIVES } from '../src/associerDomaines.js';
-import { REFERENTIEL } from '../src/domaines.js';
+import { associerDomaines, analyserReponse, MAX_TENTATIVES } from '../../src/domaines/associerDomaines.js';
+import { REFERENTIEL } from '../../src/domaines/domaines.js';
 
 const contact = (o = {}) => ({ nom: 'Dupont', prenom: 'Jean', entreprise: 'X', email: 'j@x.fr', domaine: '', categories: [], ...o });
 

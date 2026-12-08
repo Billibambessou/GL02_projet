@@ -1,5 +1,5 @@
-import { normaliserTexte } from './doublons.js';
-import { ErreurUsage } from './erreurs.js';
+import { normaliserTexte } from '../doublons.js';
+import { ErreurUsage } from '../erreurs.js';
 
 /** Annexe A du cahier des charges. */
 export const REFERENTIEL = [

@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { analyserRemarque, reunirHistoriques, fusionnerRemarques, dateISO } from '../src/remarques.js';
+import { analyserRemarque, reunirHistoriques, fusionnerRemarques, dateISO } from '../../src/historique/remarques.js';
 
 describe('F-07 : analyserRemarque', () => {
     it('découpe sur « ; » et garde le séparateur d\'origine', () => {

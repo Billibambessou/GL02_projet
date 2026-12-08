@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { trouverDomaine, resoudreDomaines, domainesDe } from '../src/domaines.js';
-import { ErreurUsage } from '../src/erreurs.js';
+import { trouverDomaine, resoudreDomaines, domainesDe } from '../../src/domaines/domaines.js';
+import { ErreurUsage } from '../../src/erreurs.js';
 
 describe('domaines', () => {
     it('ignore casse, accents et espaces de bord', () => {
