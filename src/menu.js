@@ -1,5 +1,3 @@
-//npm install prompt-sync
-//npm install i child-process
 
 
 import promptSync from "prompt-sync";
@@ -8,20 +6,16 @@ const prompt = promptSync({ sigint: true });
 
 import { importer, formaterBilan } from './importer.js';
 import { StockageTemporaire } from './stockage.js';
-<<<<<<< Updated upstream
+
 import { exporter } from "./exporter.js";
-import { consulter } from './consulter.js';
-=======
+import { consulter, filtrer } from './consulter.js';
 
 import { detecterDoublonsImport, demanderActionDoublon } from './doublons.js';
 
-import {exporter} from "./exporter.js";
-
-import { consulter, filtrer } from './consulter.js';
-
+import { regrouperParProspect } from './historique/suivi.js';
+import { reunirHistoriques } from './historique/remarques.js';
 
 
->>>>>>> Stashed changes
 
 let userInput;
 let choixConsulter;
@@ -31,8 +25,9 @@ let index;
 
 const stockage = new StockageTemporaire();
 
-//import { exec } from 'node:child_process';
 
+
+// Boucle principale du menu interactif (F-10) jusqu'au choix "0"
 do {
     console.log("RegistreTPE - prospects et carnets de contacts \n");
     console.log("1 Importer un carnet vCard \n");
@@ -50,9 +45,9 @@ do {
             console.log("Quitter...");
             break;
         case "1":
-            
+            // Réessaye l'import tant qu'aucun fichier n'a pu être lu (code 2)
             do{
-                chemins = prompt("Entrez le chemin du fichier que vous souahitez importer :");
+                chemins = prompt("Entrez le chemin du fichier que vous souhaitez importer :");
                 
                 const { rapports, code } = await importer(chemins, { stockage });
 
@@ -63,8 +58,9 @@ do {
             }while(process.exitCode == 2);
             break;
         case "2":
+            // Redemande l'index tant que l'export n'a pas abouti (code différent de 0)
             do{
-                index = prompt("Entrez l'index du contact que vous souahitez exporter :");
+                index = prompt("Entrez l'index du contact que vous souhaitez exporter :");
 
                 const code  = await exporter(stockage.lister()[parseInt(index)]);
 
@@ -84,6 +80,7 @@ do {
                         break;
                     case "2": 
                         const base_filtre = await filtrer(choixBase);
+                        console.log("%s", JSON.stringify(base_filtre, null, 2));
                         break;
                     default :
                         console.log("vous n'avez pas choisi une option valable");
@@ -91,6 +88,7 @@ do {
             }while(!choixConsulter.match(/[1-2]/));
             break;
         case "4":
+            // Charge la base existante, détecte les doublons et lance l'arbitrage groupe par groupe (F-06)
             const cheminBaseDoublons = prompt("Chemin de la base [./BaseProspect] : ").trim(); // ../data_SujetB
             const baseActuelle = await consulter(cheminBaseDoublons);
             
@@ -123,7 +121,24 @@ do {
             console.log(decisions);
             break;
         case "5":
-            console.log("Vous aves choisi 5");
+            // Regroupe les fiches par prospect et affiche l'historique réuni de chaque groupe (F-08)
+            const chemin = prompt("Chemin de la base : ") || "../data_SujetB";
+            const base1 = await consulter(chemin);
+            const fiches = Object.values(base1 ?? {}).flat();
+
+            const groupes1 = regrouperParProspect(fiches);
+
+            for (const [, fichesEquivalentes] of groupes1) {
+                const ref = fichesEquivalentes[0];
+                const nomComplet = `${ref.nom ?? ""} ${ref.prenom ?? ""}`.trim() || ref.email || "Prospect";
+                const { entrees } = reunirHistoriques(fichesEquivalentes);
+
+                console.log(`\n${nomComplet} (${ref.entreprise ?? ""})`);
+                for (const e of entrees ?? []) {
+                    console.log(`  ${e.date ?? "Sans date"} : ${e.texte ?? e}`);
+                }
+            }
+            
             break;
         case "6":
             console.log("Vous aves choisi 6");
@@ -135,5 +150,3 @@ do {
             console.log("Vous n'avez pas choisi une des options");
     }
 } while (userInput != '0');
-
-
