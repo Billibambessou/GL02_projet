@@ -143,7 +143,7 @@ cli
     .option('--du <date>', 'Date de début (jj/mm/aa)') 
     .option('--au <date>', 'Date de fin (jj/mm/aa)') 
     .action(({ options }) => executer(() => commandeChronologie(options))) 
-
+    /* A IMPLEMENTER
     .command('vue-secteurs', 'Comme son nom l indique') 
 	.argument('[file]', 'Le fichier à consulter') 
 	.option('--aide', 'donne plus d info sur la commande', { validator : cli.BOOLEAN, default: false }) // Option d'aide locale
@@ -156,7 +156,7 @@ cli
 
 
     })
-
+    A IMPLEMENTER
     .command('exporter-base', 'Comme son nom l indique') // Déclare la sous-commande exporter-base
 	.argument('[file]', 'Le fichier à consulter') // Argument optionnel
 	.option('--aide', 'donne plus d info sur la commande', { validator : cli.BOOLEAN, default: false }) // Option d'aide locale
@@ -168,7 +168,7 @@ cli
         }
 
 
-    })
+    })*/
 
 
 await cli.run(process.argv.slice(2)); // Lance Caporal avec les arguments passés au script

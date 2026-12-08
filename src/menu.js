@@ -140,12 +140,14 @@ do {
             }
             
             break;
-        case "6":
+        /* 
+        case "6":// à implémenter 
             console.log("Vous aves choisi 6");
             break;
-        case "7":
+        case "7": // à implémenter 
             console.log("Vous aves choisi 7");
             break;
+        */
         default:
             console.log("Vous n'avez pas choisi une des options");
     }
