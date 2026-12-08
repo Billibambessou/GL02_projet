@@ -61,7 +61,7 @@ export function construireChronologie(fiches, { prospects = [], domaines = [], d
     return { evenements, sansDate, inconnus, avertissements: [...avertissements] };
 }
 
-function tableau(entetes, lignes) {
+export function tableau(entetes, lignes) {
     const largeurs = entetes.map((h, i) => Math.max(h.length, ...lignes.map((l) => l[i].length)));
     const formater = (l) => l.map((c, i) => c.padEnd(largeurs[i])).join('  ').trimEnd();
     return [formater(entetes), ...lignes.map(formater)];

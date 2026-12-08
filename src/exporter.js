@@ -1,63 +1,37 @@
+import { domainesDe } from './domaines/domaines.js';
 
-import { writeFile } from 'node:fs/promises';
+const texte = (t = '') => String(t).replace(/\\/g, '\\\\').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+const composant = (t = '') => texte(t).replace(/;/g, '\\;');
 
-
-function formatTel(tel) {
-    let tempText = `+33 ${tel.slice(1,2)}`;
-    let textLeft = tel.slice(2);
-    for (let i = 1; i < tel.length; i+=2) {
-        tempText += " ";
-        tempText += textLeft.slice(0, 2);
-        textLeft = textLeft.slice(2);
-    }
-    return tempText
-}
-
-function formatRemarque(remarque) {
-    let lignes = [];
-    let ligne = "";
+/** Pliage à 75 octets au plus (RFC 6350, 3.2), sans couper un caractère. */
+function plier(ligne) {
+    const enc = new TextEncoder();
+    const lignes = [];
+    let courante = '';
     let octets = 0;
-
-    for (const caractere of remarque) {
-        let taille = new TextEncoder().encode(caractere).length;
-
-        if (octets + taille > 75) {
-            lignes.push(ligne);
-            ligne = " " + caractere;
-            octets = 1 + taille;
-        } else {
-            ligne += caractere;
-            octets += taille;
-        }
+    for (const c of ligne) {
+        const t = enc.encode(c).length;
+        if (octets + t > 75) { lignes.push(courante); courante = ` ${c}`; octets = 1 + t; }
+        else { courante += c; octets += t; }
     }
-
-    lignes.push(ligne);
-    return lignes.join("\n");
+    lignes.push(courante);
+    return lignes.join('\r\n');
 }
 
-function contactToText(contact) {
-    let text = `BEGIN:VCARD\nVERSION:4.0\nFN:${contact.prenom} ${contact.nom}\nN:${contact.nom};${contact.prenom};;;\nORG:${contact.entreprise}\nTITLE:${contact.fonction}\nEMAIL:${contact.email}\nTEL;PREF=1:${formatTel(contact.telephone1)}\nTEL:${formatTel(contact.telephone2)}\nNOTE:${formatRemarque(contact.remarque)}\nEND:VCARD\n`;
-
-    return text;
+export function prospectVersVcard(p) {
+    const domaines = domainesDe(p);
+    const l = ['BEGIN:VCARD', 'VERSION:4.0',
+        `FN:${texte([p.prenom, p.nom].filter(Boolean).join(' '))}`,
+        `N:${composant(p.nom)};${composant(p.prenom)};;;`];
+    if (p.entreprise) l.push(`ORG:${composant(p.entreprise)}`);
+    if (p.fonction) l.push(`TITLE:${texte(p.fonction)}`);
+    if (p.email) l.push(`EMAIL;TYPE=work:${texte(p.email)}`);
+    if (p.telephone1) l.push(`TEL;TYPE=work:${texte(p.telephone1)}`);
+    if (p.telephone2) l.push(`TEL;TYPE=work:${texte(p.telephone2)}`);
+    if (p.remarque) l.push(`NOTE:${texte(p.remarque)}`);
+    if (domaines.length) l.push(`CATEGORIES:${domaines.map(texte).join(',')}`);
+    l.push('END:VCARD');
+    return l.map(plier).join('\r\n') + '\r\n';
 }
 
-export async function exporter(contact) {
-    try {
-        const contactFormate = contactToText(contact);
-        let date = new Date().toISOString().slice(0, 10).replaceAll("-", "");
-        let nomFichier = `export_${date}.vcf`;
-
-        try{
-            await writeFile(nomFichier, contactFormate, 'utf8');
-        } catch(e){
-            return 2;
-        }
-
-    } catch(e){
-        return 1;
-    }
-
-    return 0;
-
-
-}
+export const genererVcf = (prospects) => prospects.map(prospectVersVcard).join('');

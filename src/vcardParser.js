@@ -85,7 +85,7 @@ function decoderValeur(v, { nom, ligne, composant = false, virguleLibre = false 
     const ch = v[i];
     if (ch === '\\') {
       const s = v[++i];
-      if (s === '\\' || s === ',' || (composant && s === ';')) sortie += s;
+      if (s === '\\' || s === ',' || s === ';') sortie += s;
       else if (s === 'n' || s === 'N') sortie += '\n';
       else throw new ErreurGrammaire(`${nom} : séquence d'échappement « \\${s ?? ''} » non admise`, ligne);
     } else if (ch === ',' && !virguleLibre) {
@@ -142,7 +142,8 @@ function analyserPropriete(texte, ligne) {
     i++;
     const p = lireNom();
     if (p === null) throw erreur(`${nom} : nom de paramètre attendu`);
-    if (texte[i++] !== '=') throw erreur(`${nom} : paramètre « ${p} » sans « = »`);
+    if (texte[i] !== '=') { parametres.push({ nom: 'TYPE', valeurs: [p.toUpperCase()] }); continue; } // 3.0 : TEL;WORK
+    i++;
     const valeurs = [lireValeurParam()];
     while (texte[i] === ',') { i++; valeurs.push(lireValeurParam()); }
     parametres.push({ nom: p.toUpperCase(), valeurs });
@@ -203,7 +204,7 @@ export function normaliserTelephone(v) {
 const aujourdhui = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const jjmmaa = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(2, 4)}`;
-const RE_DATEE = /^\s*(\d{1,2}\/\d{1,2}\/\d{2,4}|\d{4}-\d{2}-\d{2})\b/;
+const RE_DATEE = /^\s*\d{2}\/\d{2}\/\d{2} [:-] /;
 
 const param = (p, nom) => p.parametres.filter((x) => x.nom === nom).flatMap((x) => x.valeurs).map((v) => v.trim().toLowerCase());
 const estPref = (p) => param(p, 'PREF').length > 0 || param(p, 'TYPE').includes('pref');
